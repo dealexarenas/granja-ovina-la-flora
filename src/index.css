@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #1B4332;
+  --color-forest-deep: #132F23;
+  --color-sage: #40916C;
+  --color-sage-soft: #E9F3EE;
+  --color-cream: #FDFBF7;
+  --color-cream-warm: #F5EFE6;
+  --color-earth: #D4A373;
+  --color-earth-soft: #F7EDE2;
+  --color-ink: #1F2937;
+  --color-muted: #52605A;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    scroll-padding-top: 5.5rem;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+}
+
+/* Subtle organic grain and botanical dot grid for visual placeholders */
+.bg-botanical-grid {
+  background-image: radial-gradient(rgba(27, 67, 50, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-hero-pattern {
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(64, 145, 108, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(212, 163, 115, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 75% 85%, rgba(64, 145, 108, 0.28) 0%, transparent 48%),
+    linear-gradient(135deg, #132F23 0%, #1B4332 52%, #244F3B 100%);
+}

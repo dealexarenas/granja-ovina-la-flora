@@ -1,12 +1,24 @@
 # Granja Ovina La Flora
 
-Aplicación web 100% frontend estática construida con **React + Vite + Tailwind CSS + Lucide React**, diseñada para despliegue directo en **Vercel**.
+Aplicación web construida con **React + Vite + Tailwind CSS + Lucide React + Supabase**, diseñada para despliegue directo en **Vercel** con carga híbrida inteligente y **Modo Administrador** en `/admin`.
 
 ## Estructura principal
 
-- `src/data/granjaData.js`: Archivo centralizado con todos los textos, número de WhatsApp, redes sociales, fichas de animales y productos, hospedaje, galería de biodiversidad y cápsulas educativas.
-- `src/components/`: Componentes modulares por sección (`Navbar`, `HeroSection`, `AdminSection`, `CatalogSection`, `LodgingSection`, `BiodiversitySection`, `FieldSchoolSection`, `Footer` y `SmartImage`).
-- `public/imagenes/`: Carpeta recomendada para guardar fotografías reales de la finca y referenciarlas como `"/imagenes/mi-foto.jpg"` dentro de `src/data/granjaData.js`.
+- `src/lib/supabase.js`: Cliente de Supabase configurado mediante `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+- `src/lib/granjaApi.js` y `src/context/GranjaContext.jsx`: Carga híbrida desde las tablas `config_granja` e `items_granja`, usando `src/data/granjaData.js` como respaldo automático si las tablas están vacías o no hay red.
+- `src/components/admin/`: Panel protegido en `/admin` (`supabase.auth.signInWithPassword`) con gestión de **Datos Generales**, **Catálogo, Productos, Naturaleza y Escuela**, y subida directa de fotografías al bucket público `granja-media`.
+- `supabase/schema.sql`: Script SQL completo para crear las tablas `config_granja`, `items_granja`, políticas RLS y el bucket `granja-media`.
+
+## Configuración rápida de Supabase
+
+1. Ejecuta el contenido de `supabase/schema.sql` en el **SQL Editor** de tu proyecto en Supabase.
+2. En Supabase **Authentication → Users**, crea el usuario administrador (correo y contraseña).
+3. Copia tus credenciales reales en `.env.local` (y en las **Environment Variables** de Vercel):
+   ```env
+   VITE_SUPABASE_URL=https://tu-proyecto-id.supabase.co
+   VITE_SUPABASE_ANON_KEY=tu-supabase-anon-public-key-aqui
+   ```
+4. Inicia el proyecto y entra a `/admin` (o haz clic en el enlace discreto **Admin** al final del pie de página).
 
 ## Comandos locales
 
@@ -16,9 +28,3 @@ npm run dev
 npm run build
 npm run preview
 ```
-
-## Cómo actualizar fotos y videos
-
-1. **Fotos reales**: coloca tus imágenes en `public/imagenes/` y actualiza el campo `fotoUrl` (o `fotoPanoramicaUrl`) en `src/data/granjaData.js`. Si un campo se deja vacío (`""`), la aplicación muestra un marco ilustrado limpio con la etiqueta *"Foto real próximamente"* sin imágenes rotas.
-2. **Videos 9:16 (Escuela de Campo)**: pega el enlace `embed` de YouTube Shorts, TikTok o Facebook Reels en `embedUrl` dentro de `escuelaDeCampo.capsulas`.
-3. **WhatsApp**: actualiza `identidad.whatsappNumero` en `src/data/granjaData.js` con el número real en formato internacional sin espacios (por ejemplo `573001234567`).

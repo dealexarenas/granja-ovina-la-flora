@@ -1,65 +1,77 @@
 -- ============================================================================
--- ESQUEMA SUPABASE — GRANJA OVINA LA FLORA
+-- ESQUEMA Y PERMISOS SUPABASE — GRANJA OVINA LA FLORA
 -- Ejecuta este script en el SQL Editor de tu proyecto en Supabase.
 -- ============================================================================
 
 -- 1. Tabla de configuración general (fila única con id = 'principal')
 create table if not exists public.config_granja (
-  id text primary key default 'principal',
-  hero_etiqueta text,
-  hero_titulo text,
-  hero_subtitulo text,
-  hero_pie_foto text,
-  hero_foto_url text,
-  admin_nombre text,
-  admin_cargo text,
-  admin_cita text,
-  admin_biografia text,
-  admin_foto_url text,
-  foto_url text,
-  hospedaje_titulo text,
-  hospedaje_subtitulo text,
-  hospedaje_capacidad text,
-  hospedaje_estancia text,
-  hospedaje_desayuno text,
-  hospedaje_foto_url text,
-  ubicacion text,
-  horario_visitas text,
-  whatsapp_numero text,
-  whatsapp_visible text,
-  facebook_url text,
-  tiktok_url text,
-  youtube_url text,
-  updated_at timestamptz default now()
+  id text primary key default 'principal'
 );
+
+alter table public.config_granja
+  add column if not exists hero_etiqueta text,
+  add column if not exists hero_titulo text,
+  add column if not exists hero_subtitulo text,
+  add column if not exists hero_pie_foto text,
+  add column if not exists hero_foto_url text,
+  add column if not exists admin_nombre text,
+  add column if not exists admin_cargo text,
+  add column if not exists admin_cita text,
+  add column if not exists admin_biografia text,
+  add column if not exists admin_foto_url text,
+  add column if not exists foto_url text,
+  add column if not exists hospedaje_titulo text,
+  add column if not exists hospedaje_subtitulo text,
+  add column if not exists hospedaje_capacidad text,
+  add column if not exists hospedaje_estancia text,
+  add column if not exists hospedaje_desayuno text,
+  add column if not exists hospedaje_foto_url text,
+  add column if not exists ubicacion text,
+  add column if not exists horario_visitas text,
+  add column if not exists whatsapp_numero text,
+  add column if not exists whatsapp_visible text,
+  add column if not exists facebook_url text,
+  add column if not exists tiktok_url text,
+  add column if not exists youtube_url text,
+  add column if not exists updated_at timestamptz default now();
 
 -- 2. Tabla unificada de registros dinámicos (catalogo, productos, naturaleza, escuela)
 create table if not exists public.items_granja (
   id uuid primary key default gen_random_uuid(),
-  seccion text not null check (seccion in ('catalogo', 'productos', 'naturaleza', 'escuela')),
+  seccion text not null default 'catalogo',
   categoria text not null default '',
-  titulo text not null,
-  subtitulo text default '',
-  estado text default 'Disponible',
-  detalle text default '',
-  precio_referencia text default '',
-  descripcion text default '',
-  foto_url text default '',
-  video_url text default '',
-  orden integer default 0,
-  created_at timestamptz default now(),
-  updated_at timestamptz default now()
+  titulo text not null default ''
 );
 
-create index if not exists idx_items_granja_seccion on public.items_granja (seccion, orden, created_at desc);
+alter table public.items_granja
+  add column if not exists seccion text default 'catalogo',
+  add column if not exists categoria text default '',
+  add column if not exists titulo text default '',
+  add column if not exists subtitulo text default '',
+  add column if not exists estado text default 'Disponible',
+  add column if not exists detalle text default '',
+  add column if not exists precio_referencia text default '',
+  add column if not exists descripcion text default '',
+  add column if not exists foto_url text default '',
+  add column if not exists video_url text default '',
+  add column if not exists orden integer default 0,
+  add column if not exists created_at timestamptz default now(),
+  add column if not exists updated_at timestamptz default now();
 
--- 3. Seguridad a nivel de filas (RLS): lectura pública, escritura solo autenticados
+-- 3. Permisos GRANT obligatorios para la API de Supabase (roles anon y authenticated)
+grant usage on schema public to anon, authenticated;
+grant select on table public.config_granja, public.items_granja to anon, authenticated;
+grant insert, update, delete on table public.config_granja, public.items_granja to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- 4. Seguridad a nivel de filas (RLS): lectura pública, escritura solo usuario autenticado
 alter table public.config_granja enable row level security;
 alter table public.items_granja enable row level security;
 
 drop policy if exists "Lectura pública config_granja" on public.config_granja;
 create policy "Lectura pública config_granja"
   on public.config_granja for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "Admin gestiona config_granja" on public.config_granja;
@@ -72,6 +84,7 @@ create policy "Admin gestiona config_granja"
 drop policy if exists "Lectura pública items_granja" on public.items_granja;
 create policy "Lectura pública items_granja"
   on public.items_granja for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "Admin gestiona items_granja" on public.items_granja;
@@ -81,7 +94,7 @@ create policy "Admin gestiona items_granja"
   using (true)
   with check (true);
 
--- 4. Bucket público de fotografías: granja-media
+-- 5. Bucket público de fotografías: granja-media
 insert into storage.buckets (id, name, public)
 values ('granja-media', 'granja-media', true)
 on conflict (id) do update set public = true;
@@ -89,6 +102,7 @@ on conflict (id) do update set public = true;
 drop policy if exists "Lectura pública granja-media" on storage.objects;
 create policy "Lectura pública granja-media"
   on storage.objects for select
+  to anon, authenticated
   using (bucket_id = 'granja-media');
 
 drop policy if exists "Admin sube a granja-media" on storage.objects;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
 
 /**
@@ -170,6 +170,10 @@ export default function SmartImage({
   caption,
 }) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   const normalizedSrc = typeof src === 'string' ? src.trim() : '';
   const hasRealPhoto =

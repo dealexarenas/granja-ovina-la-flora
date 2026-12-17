@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Camera,
   ClipboardCheck,
@@ -8,7 +8,7 @@ import {
   Sprout,
   TreePine,
 } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const ICONS = {
@@ -60,8 +60,13 @@ function OfficialFarmAvatar({ nombre }) {
 }
 
 export default function AdminSection() {
-  const { administrador } = granjaData;
+  const { granjaData } = useGranja();
+  const { administrador, identidad } = granjaData;
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [administrador.fotoUrl]);
 
   const hasPhoto =
     typeof administrador.fotoUrl === 'string' &&
@@ -141,7 +146,7 @@ export default function AdminSection() {
 
             <div className="mt-7">
               <a
-                href={buildWhatsAppUrl(administrador.mensajeWhatsapp)}
+                href={buildWhatsAppUrl(administrador.mensajeWhatsapp, identidad.whatsappNumero)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-[#1B4332]/20 bg-[#FDFBF7] px-5 py-2.5 text-sm font-semibold text-[#1B4332] transition-all hover:border-[#40916C] hover:bg-[#E9F3EE]"

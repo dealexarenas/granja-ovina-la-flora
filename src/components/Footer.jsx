@@ -1,6 +1,7 @@
 import {
   Clock,
   ExternalLink,
+  Lock,
   MapPin,
   MessageCircle,
   PlaySquare,
@@ -8,7 +9,8 @@ import {
   Sprout,
   Video,
 } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
+import { isModifiedClick, navigateTo } from '../utils/navigation';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 function SocialIcon({ id }) {
@@ -24,11 +26,13 @@ function SocialIcon({ id }) {
 }
 
 export default function Footer() {
+  const { granjaData } = useGranja();
   const { identidad, redesSociales, navegacion, footer } = granjaData;
   const year = new Date().getFullYear();
 
   const whatsappDirecto = buildWhatsAppUrl(
-    'Hola Granja Ovina La Flora, vengo desde la página web y me gustaría ponerme en contacto.'
+    'Hola Granja Ovina La Flora, vengo desde la página web y me gustaría ponerme en contacto.',
+    identidad.whatsappNumero
   );
 
   return (
@@ -134,7 +138,24 @@ export default function Footer() {
           <p>
             © {year} {footer.notaDerechos}
           </p>
-          <p>Crianza responsable · Agroturismo educativo en Colombia</p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <p>Crianza responsable · Agroturismo educativo en Colombia</p>
+            <span aria-hidden="true" className="text-[#FDFBF7]/25">
+              ·
+            </span>
+            <a
+              href="/admin"
+              onClick={(event) => {
+                if (isModifiedClick(event)) return;
+                event.preventDefault();
+                navigateTo('/admin');
+              }}
+              className="inline-flex items-center gap-1 text-[#FDFBF7]/45 transition-colors hover:text-[#D4A373]"
+            >
+              <Lock className="h-3 w-3" />
+              <span>Admin</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>

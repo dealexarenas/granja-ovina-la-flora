@@ -10,7 +10,7 @@ import {
   Play,
   Sparkles,
 } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 
 const PLATFORM_STYLES = {
   'YouTube Shorts': 'bg-[#FDFBF7]/15 text-[#FDFBF7] border-[#FDFBF7]/25',
@@ -21,6 +21,8 @@ const PLATFORM_STYLES = {
 function VerticalVideoFrame({ capsula }) {
   const hasEmbed =
     typeof capsula.embedUrl === 'string' && capsula.embedUrl.trim().length > 0;
+  const hasCoverPhoto =
+    typeof capsula.fotoUrl === 'string' && capsula.fotoUrl.trim().length > 0;
 
   return (
     <div className="mx-auto w-full max-w-[270px] overflow-hidden rounded-[1.75rem] border border-[#1B4332]/15 bg-[#132F23] shadow-md">
@@ -36,8 +38,20 @@ function VerticalVideoFrame({ capsula }) {
           />
         ) : (
           <div className="relative flex h-full w-full flex-col justify-between bg-hero-pattern p-5 text-[#FDFBF7]">
+            {hasCoverPhoto && (
+              <>
+                <img
+                  src={capsula.fotoUrl}
+                  alt={capsula.titulo}
+                  loading="lazy"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#132F23]/75 via-[#132F23]/45 to-[#132F23]/90" />
+              </>
+            )}
+
             {/* Barra superior tipo formato vertical */}
-            <div className="flex items-center justify-between gap-2">
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-wide backdrop-blur-xs ${
                   PLATFORM_STYLES[capsula.plataforma] || PLATFORM_STYLES['YouTube Shorts']
@@ -51,7 +65,7 @@ function VerticalVideoFrame({ capsula }) {
             </div>
 
             {/* Centro interactivo con botón visual */}
-            <div className="my-auto flex flex-col items-center text-center">
+            <div className="relative z-10 my-auto flex flex-col items-center text-center">
               <a
                 href={capsula.enlaceExterno}
                 target="_blank"
@@ -70,7 +84,7 @@ function VerticalVideoFrame({ capsula }) {
             </div>
 
             {/* Pie del marco listo para incrustar */}
-            <div className="rounded-xl border border-[#FDFBF7]/15 bg-[#132F23]/65 p-2.5 text-center backdrop-blur-xs">
+            <div className="relative z-10 rounded-xl border border-[#FDFBF7]/15 bg-[#132F23]/65 p-2.5 text-center backdrop-blur-xs">
               <p className="text-[11px] font-medium text-[#FDFBF7]/85">
                 Espacio 9:16 listo para incrustar video real
               </p>
@@ -92,6 +106,7 @@ function VerticalVideoFrame({ capsula }) {
 }
 
 export default function FieldSchoolSection() {
+  const { granjaData } = useGranja();
   const { escuelaDeCampo } = granjaData;
   const [fichaExpandida, setFichaExpandida] = useState(
     escuelaDeCampo.capsulas[0]?.id || null
@@ -153,51 +168,57 @@ export default function FieldSchoolSection() {
                   </p>
 
                   {/* Botón desplegable para los puntos clave de la ficha */}
-                  <div className="mt-4 pt-4 border-t border-[#1B4332]/8">
-                    <button
-                      type="button"
-                      onClick={() => toggleFicha(capsula.id)}
-                      aria-expanded={abierta}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl bg-[#FDFBF7] px-3.5 py-2.5 text-left text-xs font-semibold text-[#1B4332] transition-colors hover:bg-[#E9F3EE]"
-                    >
-                      <span>
-                        {abierta
-                          ? 'Ocultar puntos clave de la ficha'
-                          : 'Leer puntos clave (1 min)'}
-                      </span>
-                      {abierta ? (
-                        <ChevronUp className="h-4 w-4 text-[#40916C]" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4 text-[#40916C]" />
-                      )}
-                    </button>
+                  {(capsula.puntosClave?.length > 0 || capsula.datoPractico) && (
+                    <div className="mt-4 pt-4 border-t border-[#1B4332]/8">
+                      <button
+                        type="button"
+                        onClick={() => toggleFicha(capsula.id)}
+                        aria-expanded={abierta}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl bg-[#FDFBF7] px-3.5 py-2.5 text-left text-xs font-semibold text-[#1B4332] transition-colors hover:bg-[#E9F3EE]"
+                      >
+                        <span>
+                          {abierta
+                            ? 'Ocultar puntos clave de la ficha'
+                            : 'Leer puntos clave (1 min)'}
+                        </span>
+                        {abierta ? (
+                          <ChevronUp className="h-4 w-4 text-[#40916C]" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4 text-[#40916C]" />
+                        )}
+                      </button>
 
-                    {abierta && (
-                      <div className="mt-3 space-y-3 rounded-2xl bg-[#FDFBF7] p-4">
-                        <ul className="space-y-2">
-                          {capsula.puntosClave.map((punto) => (
-                            <li
-                              key={punto}
-                              className="flex items-start gap-2 text-xs leading-relaxed text-[#1F2937]"
-                            >
-                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#40916C]" />
-                              <span>{punto}</span>
-                            </li>
-                          ))}
-                        </ul>
+                      {abierta && (
+                        <div className="mt-3 space-y-3 rounded-2xl bg-[#FDFBF7] p-4">
+                          {capsula.puntosClave?.length > 0 && (
+                            <ul className="space-y-2">
+                              {capsula.puntosClave.map((punto) => (
+                                <li
+                                  key={punto}
+                                  className="flex items-start gap-2 text-xs leading-relaxed text-[#1F2937]"
+                                >
+                                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#40916C]" />
+                                  <span>{punto}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
 
-                        <div className="rounded-xl border border-[#40916C]/20 bg-[#E9F3EE]/70 p-3 text-xs text-[#1B4332]">
-                          <p className="flex items-center gap-1.5 font-semibold">
-                            <Sparkles className="h-3.5 w-3.5 text-[#40916C]" />
-                            En La Flora:
-                          </p>
-                          <p className="mt-1 leading-relaxed text-[#1F2937]">
-                            {capsula.datoPractico}
-                          </p>
+                          {capsula.datoPractico && (
+                            <div className="rounded-xl border border-[#40916C]/20 bg-[#E9F3EE]/70 p-3 text-xs text-[#1B4332]">
+                              <p className="flex items-center gap-1.5 font-semibold">
+                                <Sparkles className="h-3.5 w-3.5 text-[#40916C]" />
+                                En La Flora:
+                              </p>
+                              <p className="mt-1 leading-relaxed text-[#1F2937]">
+                                {capsula.datoPractico}
+                              </p>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             );

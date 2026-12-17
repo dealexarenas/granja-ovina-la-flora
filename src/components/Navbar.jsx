@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Menu, MessageCircle, Sprout, X } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export default function Navbar() {
+  const { granjaData } = useGranja();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -14,7 +15,8 @@ export default function Navbar() {
   }, []);
 
   const whatsappGeneral = buildWhatsAppUrl(
-    'Hola Granja Ovina La Flora, me gustaría recibir información sobre sus productos y visitas.'
+    'Hola Granja Ovina La Flora, me gustaría recibir información sobre sus productos y visitas.',
+    granjaData.identidad.whatsappNumero
   );
 
   return (

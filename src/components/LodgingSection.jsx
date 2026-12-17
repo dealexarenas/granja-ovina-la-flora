@@ -11,7 +11,7 @@ import {
   MessageCircle,
   Users,
 } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import SmartImage from './SmartImage';
 
@@ -29,7 +29,8 @@ function formatDateReadable(isoDate) {
 }
 
 export default function LodgingSection() {
-  const { hospedaje } = granjaData;
+  const { granjaData } = useGranja();
+  const { hospedaje, identidad } = granjaData;
   const [nombre, setNombre] = useState('');
   const [fechaLlegada, setFechaLlegada] = useState('');
   const [fechaSalida, setFechaSalida] = useState('');
@@ -58,7 +59,7 @@ export default function LodgingSection() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const url = buildWhatsAppUrl(construirMensajeHospedaje());
+    const url = buildWhatsAppUrl(construirMensajeHospedaje(), identidad.whatsappNumero);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 

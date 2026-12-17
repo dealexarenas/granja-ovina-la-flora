@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Camera, Leaf, MapPin } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 
 function HeroPanoramicFallback({ pieFoto }) {
   return (
@@ -95,8 +95,13 @@ function HeroPanoramicFallback({ pieFoto }) {
 }
 
 export default function HeroSection() {
+  const { granjaData } = useGranja();
   const { hero, identidad } = granjaData;
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [hero.fotoPanoramicaUrl]);
 
   const hasHeroPhoto =
     typeof hero.fotoPanoramicaUrl === 'string' &&

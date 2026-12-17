@@ -7,7 +7,7 @@ import {
   Sparkles,
   Tag,
 } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import SmartImage from './SmartImage';
 
@@ -18,17 +18,24 @@ const STATUS_STYLES = {
 };
 
 export default function CatalogSection() {
-  const { catalogo } = granjaData;
+  const { granjaData } = useGranja();
+  const { catalogo, identidad } = granjaData;
   const [filtroActivo, setFiltroActivo] = useState('Todos');
 
+  const coincideFiltro = (item, filtro) => {
+    if (filtro === 'Todos') return true;
+    if (filtro === 'Productos') {
+      return item.tipo === 'producto' || item.categoria === 'Productos';
+    }
+    return item.tipo !== 'producto' && item.categoria === filtro;
+  };
+
   const itemsFiltrados = useMemo(() => {
-    if (filtroActivo === 'Todos') return catalogo.items;
-    return catalogo.items.filter((item) => item.categoria === filtroActivo);
+    return catalogo.items.filter((item) => coincideFiltro(item, filtroActivo));
   }, [catalogo.items, filtroActivo]);
 
   const contarPorFiltro = (filtro) => {
-    if (filtro === 'Todos') return catalogo.items.length;
-    return catalogo.items.filter((item) => item.categoria === filtro).length;
+    return catalogo.items.filter((item) => coincideFiltro(item, filtro)).length;
   };
 
   return (
@@ -138,17 +145,21 @@ export default function CatalogSection() {
                   </h3>
 
                   {/* Metadatos técnicos */}
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#52605A]">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5EFE6] px-2.5 py-1 font-medium text-[#1F2937]">
-                      <CalendarClock className="h-3.5 w-3.5 text-[#40916C]" />
-                      {item.edadAproximada}
-                    </span>
-                    {item.precioReferencia && (
-                      <span className="inline-flex items-center rounded-lg bg-[#E9F3EE]/70 px-2.5 py-1 font-medium text-[#1B4332]">
-                        {item.precioReferencia}
-                      </span>
-                    )}
-                  </div>
+                  {(item.edadAproximada || item.precioReferencia) && (
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#52605A]">
+                      {item.edadAproximada && (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5EFE6] px-2.5 py-1 font-medium text-[#1F2937]">
+                          <CalendarClock className="h-3.5 w-3.5 text-[#40916C]" />
+                          {item.edadAproximada}
+                        </span>
+                      )}
+                      {item.precioReferencia && (
+                        <span className="inline-flex items-center rounded-lg bg-[#E9F3EE]/70 px-2.5 py-1 font-medium text-[#1B4332]">
+                          {item.precioReferencia}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   <p className="mt-3.5 flex-1 text-sm leading-relaxed text-[#52605A]">
                     {item.descripcionTecnica}
@@ -157,7 +168,7 @@ export default function CatalogSection() {
                   {/* Botón WhatsApp prellenado */}
                   <div className="mt-5 pt-4 border-t border-[#1B4332]/8">
                     <a
-                      href={buildWhatsAppUrl(item.mensajeWhatsapp)}
+                      href={buildWhatsAppUrl(item.mensajeWhatsapp, identidad.whatsappNumero)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all ${

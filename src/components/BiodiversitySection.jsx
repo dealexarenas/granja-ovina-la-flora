@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Bird, CalendarRange, Flower2, MapPin, Mountain } from 'lucide-react';
-import { granjaData } from '../data/granjaData';
+import { useGranja } from '../context/GranjaContext';
 import SmartImage from './SmartImage';
 
 const CATEGORY_ICON = {
@@ -10,6 +10,7 @@ const CATEGORY_ICON = {
 };
 
 export default function BiodiversitySection() {
+  const { granjaData } = useGranja();
   const { biodiversidad } = granjaData;
   const [filtroActivo, setFiltroActivo] = useState('Todo');
 
@@ -92,9 +93,11 @@ export default function BiodiversitySection() {
                   <h3 className="text-xl font-semibold text-[#1B4332]">
                     {registro.especieOLugar}
                   </h3>
-                  <p className="mt-0.5 text-xs italic text-[#40916C]">
-                    {registro.nombreCientifico}
-                  </p>
+                  {registro.nombreCientifico && (
+                    <p className="mt-0.5 text-xs italic text-[#40916C]">
+                      {registro.nombreCientifico}
+                    </p>
+                  )}
 
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-[#52605A]">
                     {registro.descripcion}

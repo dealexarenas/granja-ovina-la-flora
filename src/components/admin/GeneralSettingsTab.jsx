@@ -11,10 +11,11 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useGranja } from '../../context/GranjaContext';
-import { formatWhatsappDisplay, saveConfigGranja } from '../../lib/granjaApi';
+import { formatWhatsappDisplay, saveConfigGranja, unwrapConfigDatos } from '../../lib/granjaApi';
 import ImageUploadField from './ImageUploadField';
 
-function buildFormFromData(granjaData, configRow) {
+function buildFormFromData(granjaData, rawConfigRow) {
+  const configRow = unwrapConfigDatos(rawConfigRow);
   const getSocial = (id) =>
     granjaData.redesSociales.find((red) => red.id === id)?.url || '';
 
@@ -89,16 +90,21 @@ export default function GeneralSettingsTab() {
     setFeedback({ type: '', message: '' });
 
     try {
-      await saveConfigGranja({
+      const formData = {
         ...form,
-        admin_foto_url: form.foto_url,
-        foto_url: form.foto_url,
+        admin_foto_url: form.foto_url || '',
+        foto_url: form.foto_url || '',
+      };
+
+      await saveConfigGranja({
+        id: 'principal',
+        datos: formData,
       });
       await refreshGranjaData();
       setFeedback({
         type: 'success',
         message:
-          'Datos generales guardados en config_granja (id = "principal"). La web pública ya refleja los cambios.',
+          'Datos generales guardados en config_granja (id = "principal", columna datos). La web pública ya refleja los cambios.',
       });
     } catch (err) {
       setFeedback({

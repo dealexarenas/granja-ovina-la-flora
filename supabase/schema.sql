@@ -3,36 +3,15 @@
 -- Ejecuta este script en el SQL Editor de tu proyecto en Supabase.
 -- ============================================================================
 
--- 1. Tabla de configuración general (fila única con id = 'principal')
+-- 1. Tabla de configuración general (fila única con id = 'principal' y objeto JSON en `datos`)
 create table if not exists public.config_granja (
-  id text primary key default 'principal'
+  id text primary key default 'principal',
+  datos jsonb not null default '{}'::jsonb,
+  updated_at timestamptz default now()
 );
 
 alter table public.config_granja
-  add column if not exists hero_etiqueta text,
-  add column if not exists hero_titulo text,
-  add column if not exists hero_subtitulo text,
-  add column if not exists hero_pie_foto text,
-  add column if not exists hero_foto_url text,
-  add column if not exists admin_nombre text,
-  add column if not exists admin_cargo text,
-  add column if not exists admin_cita text,
-  add column if not exists admin_biografia text,
-  add column if not exists admin_foto_url text,
-  add column if not exists foto_url text,
-  add column if not exists hospedaje_titulo text,
-  add column if not exists hospedaje_subtitulo text,
-  add column if not exists hospedaje_capacidad text,
-  add column if not exists hospedaje_estancia text,
-  add column if not exists hospedaje_desayuno text,
-  add column if not exists hospedaje_foto_url text,
-  add column if not exists ubicacion text,
-  add column if not exists horario_visitas text,
-  add column if not exists whatsapp_numero text,
-  add column if not exists whatsapp_visible text,
-  add column if not exists facebook_url text,
-  add column if not exists tiktok_url text,
-  add column if not exists youtube_url text,
+  add column if not exists datos jsonb not null default '{}'::jsonb,
   add column if not exists updated_at timestamptz default now();
 
 -- 2. Tabla unificada de registros dinámicos (catalogo, productos, naturaleza, escuela)

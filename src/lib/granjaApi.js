@@ -174,10 +174,37 @@ function mapEscuelaRow(row) {
 }
 
 /**
+ * Desempaqueta la columna JSON `datos` de `config_granja` (si viene como objeto o JSON string)
+ * para que toda la aplicación lea los textos, fotos y enlaces de forma uniforme.
+ */
+export function unwrapConfigDatos(configRow) {
+  if (!configRow || typeof configRow !== 'object') return null;
+
+  let parsedDatos = configRow.datos;
+  if (typeof parsedDatos === 'string') {
+    try {
+      parsedDatos = JSON.parse(parsedDatos);
+    } catch {
+      parsedDatos = null;
+    }
+  }
+
+  if (parsedDatos && typeof parsedDatos === 'object' && !Array.isArray(parsedDatos)) {
+    return {
+      ...configRow,
+      ...parsedDatos,
+    };
+  }
+
+  return configRow;
+}
+
+/**
  * Combina la configuración y registros de Supabase con `granjaData.js` como respaldo seguro.
  */
-export function mergeGranjaData(configRow = null, itemsRows = []) {
+export function mergeGranjaData(rawConfigRow = null, itemsRows = []) {
   const base = fallbackGranjaData;
+  const configRow = unwrapConfigDatos(rawConfigRow);
   const whatsappNumero = configRow
     ? pickText(
         String(configRow.whatsapp_numero || configRow.whatsapp || '').replace(/\D/g, ''),
@@ -426,22 +453,38 @@ async function executeWithColumnTolerance(operationFn, initialPayload) {
   throw new Error('No se pudo guardar el registro por diferencias en el esquema de la tabla.');
 }
 
-export async function saveConfigGranja(formValues) {
+export async function saveConfigGranja(formData) {
   if (!supabase) {
     throw new Error('Configura VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en .env.local.');
   }
 
+  const rawDatos =
+    formData &&
+    typeof formData === 'object' &&
+    formData.datos &&
+    typeof formData.datos === 'object' &&
+    !Array.isArray(formData.datos)
+      ? formData.datos
+      : formData;
+
+  if (!rawDatos || typeof rawDatos !== 'object' || Array.isArray(rawDatos) || Object.keys(rawDatos).length === 0) {
+    throw new Error('El objeto datos de configuración no puede estar vacío.');
+  }
+
   const payload = {
     id: 'principal',
-    ...formValues,
-    updated_at: new Date().toISOString(),
+    datos: { ...rawDatos },
   };
 
-  const { data } = await executeWithColumnTolerance(
-    (cleanPayload) =>
-      supabase.from('config_granja').upsert(cleanPayload, { onConflict: 'id' }).select().single(),
-    payload
-  );
+  const { data, error } = await supabase
+    .from('config_granja')
+    .upsert(payload, { onConflict: 'id' })
+    .select()
+    .single();
+
+  if (error) {
+    throw error;
+  }
 
   return data;
 }

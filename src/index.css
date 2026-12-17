@@ -21,7 +21,7 @@
     font-family: var(--font-sans);
     background-color: var(--color-cream);
     color: var(--color-ink);
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
   }
 
   h1, h2, h3, .font-editorial {

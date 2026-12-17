@@ -539,11 +539,15 @@ export default function ItemsManagerTab() {
           <div className="sm:col-span-2">
             <ImageUploadField
               label="Fotografía del registro (foto_url)"
-              helperText="Toma una foto desde tu celular o elige una imagen de tu galería para subirla a granja-media."
+              helperText={
+                form.seccion === 'escuela'
+                  ? 'Portada vertical 9:16 para la cápsula educativa (puedes recortarla o encajarla al marco).'
+                  : 'Proporción 4:3 exacta de las tarjetas de la galería (puedes recortarla o encajarla al marco).'
+              }
               value={form.foto_url}
               onChange={(url) => updateField('foto_url', url)}
               folder={form.seccion}
-              aspectClass="aspect-[4/3]"
+              aspectClass={form.seccion === 'escuela' ? 'aspect-[9/16]' : 'aspect-[4/3]'}
             />
           </div>
         </div>

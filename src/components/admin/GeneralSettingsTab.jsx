@@ -212,11 +212,11 @@ export default function GeneralSettingsTab() {
           <div className="sm:col-span-2">
             <ImageUploadField
               label="Foto panorámica de portada"
-              helperText="Recomendado formato horizontal (16:9 o 21:9) de praderas o apriscos."
+              helperText="Proporción panorámica exacta de la portada (21:10). Puedes recortar o encajar la foto completa."
               value={form.hero_foto_url}
               onChange={(url) => updateField('hero_foto_url', url)}
               folder="hero"
-              aspectClass="aspect-[16/9]"
+              aspectClass="aspect-[21/10]"
             />
           </div>
         </div>
@@ -291,11 +291,11 @@ export default function GeneralSettingsTab() {
           <div className="sm:col-span-2">
             <ImageUploadField
               label="Fotografía del Administrador (foto_url)"
-              helperText="Retrato vertical o cuadrado. Si está vacío se mostrará el avatar oficial de la granja."
+              helperText="Proporción de retrato 4:5 (igual al marco de Quiénes Somos). Si está vacío se muestra el avatar oficial."
               value={form.foto_url}
               onChange={(url) => updateField('foto_url', url)}
               folder="administrador"
-              aspectClass="aspect-[4/4]"
+              aspectClass="aspect-[4/5]"
             />
           </div>
         </div>

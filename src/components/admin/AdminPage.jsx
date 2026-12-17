@@ -10,7 +10,6 @@ import {
   LogOut,
   RefreshCw,
   Settings,
-  Sprout,
 } from 'lucide-react';
 import { useGranja } from '../../context/GranjaContext';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
@@ -137,19 +136,16 @@ export default function AdminPage() {
 
         <main className="mx-auto my-8 w-full max-w-md">
           <div className="overflow-hidden rounded-3xl border border-[#1B4332]/12 bg-white p-6 shadow-xl shadow-[#1B4332]/8 sm:p-8">
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B4332] text-[#FDFBF7] shadow-xs">
-                <Sprout className="h-6 w-6 text-[#D4A373]" />
+            <div className="flex flex-col items-center text-center">
+              <img
+                src="/imagenes/logo-la-flora.png"
+                alt={`${granjaData.identidad.nombre} — Volviendo a lo natural`}
+                className="h-20 w-auto object-contain"
+              />
+              <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#E9F3EE] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">
+                <Lock className="h-3 w-3 text-[#40916C]" />
+                Modo Administrador
               </span>
-              <div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#40916C]">
-                  <Lock className="h-3 w-3" />
-                  Modo Administrador
-                </span>
-                <h1 className="text-2xl font-semibold text-[#1B4332]">
-                  {granjaData.identidad.nombre}
-                </h1>
-              </div>
             </div>
 
             <p className="mt-3 text-sm leading-relaxed text-[#52605A]">
@@ -255,12 +251,16 @@ export default function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-[#1B4332]/12 bg-[#132F23] text-[#FDFBF7] shadow-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] ring-1 ring-[#FDFBF7]/15">
-              <Sprout className="h-5 w-5 text-[#D4A373]" />
+            <span className="flex items-center rounded-xl bg-[#FDFBF7] px-2.5 py-1 shadow-2xs">
+              <img
+                src="/imagenes/logo-la-flora.png"
+                alt={granjaData.identidad.nombre}
+                className="h-9 w-auto object-contain mix-blend-multiply"
+              />
             </span>
             <div>
               <p className="font-editorial text-base font-semibold leading-tight text-[#FDFBF7] sm:text-lg">
-                Panel Administrador · La Flora
+                Panel Administrador
               </p>
               <p className="max-w-[200px] truncate text-[11px] text-[#FDFBF7]/70 sm:max-w-xs">
                 {session.user?.email}

@@ -111,31 +111,58 @@ export default function HeroSection() {
   return (
     <section
       id="inicio"
-      className="relative overflow-hidden pt-26 pb-16 sm:pt-30 sm:pb-22 lg:pt-34 lg:pb-24"
+      className="relative overflow-hidden pt-25 pb-16 sm:pt-28 sm:pb-22 lg:pt-30 lg:pb-24"
     >
       {/* Fondo cálido decorativo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-gradient-to-b from-[#E9F3EE]/65 via-[#FDFBF7] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] bg-gradient-to-b from-[#E9F3EE]/65 via-[#FDFBF7] to-transparent"
       />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+        {/* 1. Imagen panorámica principal de portada ARRIBA */}
+        <div className="overflow-hidden rounded-3xl border border-[#1B4332]/12 bg-[#1B4332] shadow-xl shadow-[#1B4332]/10">
+          <div className="aspect-[21/10] w-full">
+            {hasHeroPhoto ? (
+              <div className="relative h-full w-full">
+                <img
+                  src={hero.fotoPanoramicaUrl}
+                  alt={hero.fotoPanoramicaAlt}
+                  onError={() => setImgError(true)}
+                  className="h-full w-full object-cover"
+                />
+                {hero.pieFotoPanoramica && (
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#132F23]/80 via-[#132F23]/25 to-transparent px-5 py-3.5 text-xs font-medium text-[#FDFBF7] sm:px-6 sm:py-4">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-[#D4A373]" />
+                      {hero.pieFotoPanoramica}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <HeroPanoramicFallback pieFoto={hero.pieFotoPanoramica} />
+            )}
+          </div>
+        </div>
+
+        {/* 2. Presentación y descripción de la granja ABAJO */}
+        <div className="mx-auto mt-8 max-w-3xl text-center sm:mt-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#40916C]/25 bg-[#E9F3EE] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#1B4332]">
             <Leaf className="h-3.5 w-3.5 text-[#40916C]" />
             <span>{hero.etiquetaSuperior}</span>
           </div>
 
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[#1B4332] sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-[#1B4332] sm:text-5xl lg:text-6xl">
             {hero.titulo}
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#52605A] sm:text-lg lg:text-xl">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#52605A] sm:text-lg lg:text-xl">
             {hero.subtitulo}
           </p>
 
           {/* Dos botones principales obligatorios */}
-          <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+          <div className="mt-7 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
             <a
               href={hero.ctaPrimario.href}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] px-7 py-3.5 text-sm font-semibold text-[#FDFBF7] shadow-sm transition-all hover:bg-[#40916C] hover:shadow-md sm:w-auto sm:text-base"
@@ -158,29 +185,8 @@ export default function HeroSection() {
           </p>
         </div>
 
-        {/* Espacio panorámico principal */}
-        <div className="mt-10 overflow-hidden rounded-3xl border border-[#1B4332]/12 bg-[#1B4332] shadow-xl shadow-[#1B4332]/8 sm:mt-12">
-          <div className="aspect-[16/10] w-full sm:aspect-[21/9]">
-            {hasHeroPhoto ? (
-              <div className="relative h-full w-full">
-                <img
-                  src={hero.fotoPanoramicaUrl}
-                  alt={hero.fotoPanoramicaAlt}
-                  onError={() => setImgError(true)}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#132F23]/75 via-[#132F23]/25 to-transparent px-6 py-4 text-xs font-medium text-[#FDFBF7]">
-                  {hero.pieFotoPanoramica}
-                </div>
-              </div>
-            ) : (
-              <HeroPanoramicFallback pieFoto={hero.pieFotoPanoramica} />
-            )}
-          </div>
-        </div>
-
-        {/* Franja de pilares rápidos */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        {/* 3. Franja de pilares rápidos */}
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-3">
           {hero.indicadores.map((item) => (
             <div
               key={item.valor}

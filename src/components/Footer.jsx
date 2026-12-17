@@ -6,7 +6,6 @@ import {
   MessageCircle,
   PlaySquare,
   Share2,
-  Sprout,
   Video,
 } from 'lucide-react';
 import { useGranja } from '../context/GranjaContext';
@@ -39,20 +38,19 @@ export default function Footer() {
     <footer className="bg-[#132F23] text-[#FDFBF7]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Identidad */}
+          {/* Identidad — Logo oficial de Granja Ovina La Flora */}
           <div className="lg:col-span-5">
-            <a href="#inicio" className="inline-flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1B4332] ring-1 ring-[#FDFBF7]/15">
-                <Sprout className="h-5 w-5 text-[#D4A373]" />
-              </span>
-              <div>
-                <span className="block font-editorial text-xl font-semibold text-[#FDFBF7]">
-                  {identidad.nombre}
-                </span>
-                <span className="block text-xs text-[#FDFBF7]/70">
-                  {identidad.lemaCorto}
-                </span>
-              </div>
+            <a
+              href="#inicio"
+              aria-label={identidad.nombre}
+              className="group inline-flex items-center rounded-2xl bg-[#FDFBF7] px-4 py-2.5 shadow-md ring-1 ring-[#D4A373]/30 transition-transform duration-200 hover:scale-[1.02]"
+            >
+              <img
+                src="/imagenes/logo-la-flora.png"
+                alt={`${identidad.nombre} — Volviendo a lo natural`}
+                loading="lazy"
+                className="h-18 w-auto object-contain mix-blend-multiply sm:h-20"
+              />
             </a>
 
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#FDFBF7]/80">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, MessageCircle, Sprout, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { useGranja } from '../context/GranjaContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
@@ -27,24 +27,19 @@ export default function Navbar() {
           : 'bg-[#FDFBF7]/85 backdrop-blur-sm'
       }`}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Marca */}
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:h-22 sm:px-6 lg:px-8">
+        {/* Marca — Logo oficial exacto de Granja Ovina La Flora */}
         <a
           href="#inicio"
-          className="flex items-center gap-3 group focus:outline-none"
+          aria-label={granjaData.identidad.nombre}
+          className="group flex shrink-0 items-center py-1 focus:outline-none"
           onClick={() => setMenuAbierto(false)}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-[#FDFBF7] shadow-xs transition-transform duration-200 group-hover:scale-105">
-            <Sprout className="h-5 w-5 text-[#D4A373]" />
-          </span>
-          <div className="leading-tight">
-            <span className="block font-editorial text-base font-semibold tracking-tight text-[#1B4332] sm:text-lg">
-              {granjaData.identidad.nombre}
-            </span>
-            <span className="hidden text-[11px] font-medium text-[#52605A] sm:block">
-              Colombia · Agroturismo Educativo
-            </span>
-          </div>
+          <img
+            src="/imagenes/logo-la-flora.png"
+            alt={`${granjaData.identidad.nombre} — Volviendo a lo natural`}
+            className="h-15 w-auto object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03] sm:h-17 lg:h-18"
+          />
         </a>
 
         {/* Navegación escritorio */}
